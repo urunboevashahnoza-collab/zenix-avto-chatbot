@@ -1,0 +1,16 @@
+[Unit]
+Description=ZENIX avto chat-bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=zenix
+WorkingDirectory=/home/zenix/zenix-avto-chatbot
+Environment=PATH=/home/zenix/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/home/zenix/.local/bin/uv run python -m bot.main
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

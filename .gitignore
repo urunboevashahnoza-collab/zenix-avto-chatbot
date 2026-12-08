@@ -1,4 +1,6 @@
 .env
-*.session
-token*
-.DS_Store
+data/
+.venv/
+__pycache__/
+*.pyc
+.holat.json

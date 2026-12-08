@@ -1,0 +1,11 @@
+[project]
+name = "zenix-bot"
+version = "1.0.0"
+description = "ZENIX avto chat-bot: Telegram, Instagram, WhatsApp"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "httpx>=0.27",
+    "python-dotenv>=1.0",
+]
