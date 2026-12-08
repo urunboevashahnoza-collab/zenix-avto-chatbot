@@ -60,14 +60,38 @@ def clean(reply: str, sample: str) -> str:
     return reply
 
 
+def load_style(path: Path) -> str:
+    """data/uslub.md — эски ёзишмалардан ўрганилган услуб (бўлса)."""
+    if not path.exists():
+        return ""
+    text = path.read_text(encoding="utf-8").strip()
+    return (
+        "\n\nЭГАНИНГ ҲАҚИҚИЙ ЁЗИШМАЛАРИДАН ОЛИНГАН УСЛУБ ВА ЖАВОБЛАР.\n"
+        "Худди шу одамдек ёз. Юқоридаги қоидаларга зид келса, юқоридаги қоидалар устун.\n\n"
+        + text
+    )
+
+
+def load_notes(chan: str, uid: str) -> str:
+    """data/mijozlar/<канал>_<id>.md — шу мижоз ҳақида олдинги қайдлар (бўлса)."""
+    safe = "".join(ch for ch in uid if ch.isalnum())
+    path = config.NOTES_DIR / f"{chan}_{safe}.md"
+    return path.read_text(encoding="utf-8").strip() if path.exists() else ""
+
+
 class Brain:
     def __init__(self):
-        self.persona = load_persona(config.PERSONA_PATH)
+        self.persona = load_persona(config.PERSONA_PATH) + load_style(config.STYLE_PATH)
         self.workdir = Path(tempfile.mkdtemp(prefix="zenix-brain-"))
         self.lock = asyncio.Semaphore(2)
 
-    def build_prompt(self, history: list[tuple[str, str]], new: list[str], force_handoff: bool) -> str:
-        parts = ["Суҳбат тарихи:"]
+    def build_prompt(self, history: list[tuple[str, str]], new: list[str], force_handoff: bool,
+                     notes: str = "") -> str:
+        parts = []
+        if notes:
+            parts += ["Бу мижоз ҳақида олдинги ёзишмалардан маълум (ўзинг эслаб тургандек ишлат, "
+                      "«базада бор» дема):", notes, ""]
+        parts.append("Суҳбат тарихи:")
         for role, text in history:
             parts.append(f"{ROLE_NAMES.get(role, role)}: {text}")
         parts.append("")
@@ -84,8 +108,8 @@ class Brain:
         )
         return "\n".join(parts)
 
-    async def reply(self, history, new, force_handoff=False) -> str | None:
-        prompt = self.build_prompt(history, new, force_handoff)
+    async def reply(self, history, new, force_handoff=False, notes: str = "") -> str | None:
+        prompt = self.build_prompt(history, new, force_handoff, notes)
         cmd = [config.CLAUDE_BIN, "-p", prompt, "--system-prompt", self.persona,
                "--model", config.CLAUDE_MODEL, *config.CLAUDE_FLAGS]
         env = dict(os.environ)

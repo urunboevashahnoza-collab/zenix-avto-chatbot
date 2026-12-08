@@ -28,6 +28,10 @@ OWNER_PAUSE_MINUTES = int(_get("OWNER_PAUSE_MINUTES", "30"))
 HISTORY_LIMIT = int(_get("HISTORY_LIMIT", "12"))
 DB_PATH = Path(_get("DB_PATH", str(ROOT / "data" / "zenix.db")))
 PERSONA_PATH = Path(_get("PERSONA_PATH", str(ROOT / "persona" / "zenix.md")))
+# Эски ёзишмалардан ўрганилган услуб ва мижозлар ҳақидаги қайдлар (фақат серверда, GitHub'га тушмайди)
+DATA_DIR = Path(_get("DATA_DIR", str(ROOT / "data")))
+STYLE_PATH = DATA_DIR / "uslub.md"
+NOTES_DIR = DATA_DIR / "mijozlar"
 
 # Claude (обуна орқали, API калитсиз)
 CLAUDE_BIN = _get("CLAUDE_BIN", "claude")

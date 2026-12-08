@@ -6,7 +6,7 @@ from typing import Awaitable, Callable, Protocol
 from zoneinfo import ZoneInfo
 
 from . import config
-from .brain import Brain, clean, fallback, is_handoff
+from .brain import Brain, clean, fallback, is_handoff, load_notes
 from .store import Store
 from .stt import transcribe
 
@@ -90,7 +90,7 @@ class Core:
         sample = " ".join(new)
         force = any(word in sample.lower() for word in ESCALATE)
         history = self.store.history(chan, uid, config.HISTORY_LIMIT + len(new))[: -len(new)]
-        raw = await self.brain.reply(history, new, force_handoff=force)
+        raw = await self.brain.reply(history, new, force_handoff=force, notes=load_notes(chan, uid))
         if raw is None:
             reply, reason = fallback(sample), "Claude жавоб бера олмади (лимит ёки хато)"
         else:
